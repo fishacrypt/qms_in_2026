@@ -11,6 +11,8 @@ button,input{font:inherit}
 .motion-card:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,#794cf6 0%,#7548f5 55%,#7042ed 100%)}
 .brand-row{position:absolute;z-index:3;top:7.5%;left:7.4%;width:34%;height:auto}
 .qms-logo{display:block;width:100%;height:auto;object-fit:contain}
+.santa-hat{position:absolute;z-index:4;left:2%;top:-30%;width:29%;height:auto;transform:rotate(-22deg);transform-origin:70% 85%;filter:drop-shadow(0 4px 3px rgba(36,13,76,.2));animation:hat-settle .75s .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hat-settle{from{opacity:0;transform:translateY(-12px) rotate(-32deg)}to{opacity:1;transform:translateY(0) rotate(-22deg)}}
 .grid-art{position:absolute;right:0;top:0;width:34%;height:100%;opacity:.58;background-image:linear-gradient(to right,rgba(224,210,255,.48) 1px,transparent 1px),linear-gradient(to bottom,rgba(224,210,255,.48) 1px,transparent 1px);background-size:25% 10%;mask-image:linear-gradient(to bottom,transparent 0%,#000 5%,#000 100%)}
 .grid-art i{position:absolute;width:12px;height:12px;border:1.5px solid rgba(230,218,255,.75);border-radius:50%;background:#7548f5;transform:translate(-50%,-50%)}
 .grid-art i:nth-child(7n+1){left:0;top:calc((var(--n,1))*10%)}
