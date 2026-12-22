@@ -29,7 +29,6 @@ export type WalletYearStats = {
   activeMonths: number;
   firstActivity: string | null;
   latestActivity: string | null;
-  contractInteractions: number;
   transactionHashes: string[];
   explorerUrl: string;
   partial: boolean;
@@ -87,11 +86,6 @@ export async function getWalletYearStats(rawAddress: string): Promise<WalletYear
   const activeDays = new Set(rows.map((tx) => tx.timestamp.slice(0, 10)));
   const activeMonths = new Set(rows.map((tx) => tx.timestamp.slice(0, 7)));
   const ordered = [...rows].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
-  const contracts = new Set(
-    successful
-      .filter((tx) => tx.to?.hash && tx.to.hash.toLowerCase() !== address && tx.value === "0")
-      .map((tx) => tx.to!.hash!.toLowerCase()),
-  );
 
   return {
     address,
@@ -103,7 +97,6 @@ export async function getWalletYearStats(rawAddress: string): Promise<WalletYear
     activeMonths: activeMonths.size,
     firstActivity: ordered[0]?.timestamp ?? null,
     latestActivity: ordered[ordered.length - 1]?.timestamp ?? null,
-    contractInteractions: contracts.size,
     transactionHashes: rows.map((tx) => tx.hash),
     explorerUrl: `https://testnet.qmsscan.io/address/${address}`,
     partial,
