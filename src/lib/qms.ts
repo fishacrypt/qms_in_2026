@@ -82,7 +82,7 @@ export async function getWalletYearStats(rawAddress: string): Promise<WalletYear
   const sent = rows.filter((tx) => tx.from?.hash?.toLowerCase() === address);
   const received = rows.filter((tx) => tx.to?.hash?.toLowerCase() === address);
   const successful = rows.filter((tx) => tx.status !== "error");
-  const sentWei = sent.reduce((sum, tx) => sum + BigInt(tx.value || "0"), 0n);
+  const sentWei = sent.filter((tx) => tx.status !== "error").reduce((sum, tx) => sum + BigInt(tx.value || "0"), 0n);
   const activeDays = new Set(rows.map((tx) => tx.timestamp.slice(0, 10)));
   const activeMonths = new Set(rows.map((tx) => tx.timestamp.slice(0, 7)));
   const ordered = [...rows].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
