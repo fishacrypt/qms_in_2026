@@ -100,3 +100,16 @@ footer{display:flex;justify-content:space-between;gap:15px;border-top:1px solid 
 
 .share-row{flex-wrap:wrap;gap:10px}.share-row .download-recap{background:#2c1b4d}.share-row .download-recap:hover{background:#1e1039}
 @media(max-width:520px){.share-row{display:grid;grid-template-columns:1fr}.share-row button{width:100%;justify-content:center}}
+
+
+/* Optional community details — kept inline with the wallet lookup */
+.community-input-row{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin-top:12px;padding:11px 12px;background:#fff;border:1px solid #e0d8f1;border-radius:9px;box-shadow:0 6px 20px rgba(55,25,115,.04);min-width:0}
+.community-role-label,.community-field>span{font-size:11px;font-weight:700;color:#625276;white-space:nowrap}
+.role-check{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#55466c;white-space:nowrap;cursor:pointer}
+.role-check input{width:14px;height:14px;margin:0;accent-color:#7548f5}
+.community-field{display:flex;align-items:center;gap:5px;min-width:0;flex:1}
+.community-field input{width:100%;min-width:0;height:30px;padding:0 8px;border:1px solid #e7e0f1;border-radius:5px;outline:0;background:#faf9fd;color:#261647;font-size:11px}
+.community-field input:focus{border-color:#8b65dc}
+.community-field input::placeholder{color:#aaa0ba}
+@media(max-width:700px){.community-input-row{gap:7px;padding:9px 8px}.community-role-label,.community-field>span,.role-check{font-size:10px}.community-field{gap:4px}.community-field input{padding:0 5px;font-size:10px}}
+@media(max-width:420px){.community-input-row{flex-wrap:wrap}.community-field{flex:1 1 38%}.community-role-label{margin-right:2px}}
