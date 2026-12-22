@@ -42,7 +42,7 @@ function App() {
   const peakMonth = stats?.monthlyActivity.reduce((best, month) => month.count > best.count ? month : best, stats.monthlyActivity[0]);
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const activityStyle = stats ? stats.totalTransactions === 0 ? "Quiet observer" : stats.sentTransactions > stats.receivedTransactions * 1.5 ? "The initiator" : stats.receivedTransactions > stats.sentTransactions * 1.5 ? "The connector" : "The balanced builder" : "";
-  const downloadVisualRecap = (share = false) => {
+  const downloadVisualRecap = () => {
     if (!stats) return;
     const max = Math.max(1, ...stats.monthlyActivity.map((item) => item.count));
     const bars = stats.monthlyActivity.map((month, index) => {
@@ -87,42 +87,17 @@ function App() {
       canvas.toBlob((png) => {
         if (!png) { setMessage("Unable to export your recap image."); return; }
         const file = new File([png], "my-2026-year-on-qms.png", { type: "image/png" });
-        if (share && typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
-          void navigator.share({
-            files: [file],
-            title: "My 2026 Year on QMS",
-            text: "My 2026 QMS Testnet recap"
-          }).then(() => {
-            setMessage("Your visual recap was shared.");
-          }).catch((error: unknown) => {
-            if (error instanceof Error && error.name === "AbortError") return;
-            const downloadUrl = URL.createObjectURL(png);
-            const link = document.createElement("a");
-            link.href = downloadUrl;
-            link.download = "my-2026-year-on-qms.png";
-            link.click();
-            URL.revokeObjectURL(downloadUrl);
-            setMessage("Direct sharing isn't available here. Your visual recap was downloaded instead.");
-          });
-          return;
-        }
         const downloadUrl = URL.createObjectURL(png);
         const link = document.createElement("a");
         link.href = downloadUrl;
         link.download = "my-2026-year-on-qms.png";
         link.click();
         URL.revokeObjectURL(downloadUrl);
-        setMessage(share ? "Direct sharing isn't supported on this browser. Your visual recap was downloaded instead." : "Your visual recap is ready to share.");
+        setMessage("Your visual recap has been downloaded.");
       }, "image/png");
     };
     image.onerror = () => { URL.revokeObjectURL(url); setMessage("Unable to create your recap image. Please try again."); };
     image.src = url;
-  };
-  const shareRecap = () => {
-    if (!stats) return;
-    const summary = ["MY 2026 YEAR ON QMS", `${stats.totalTransactions.toLocaleString()} transactions · ${stats.activeDays} active days · ${stats.activeMonths} active months`, `${stats.sentTransactions} sent · ${stats.receivedTransactions} received`, `${stats.qmsSent} QMS sent`, `Role: ${[qubits ? "Qubits" : "", pioneer ? "Pioneer" : ""].filter(Boolean).join(", ") || "Not provided"}`, quanta.trim() ? `Quanta: ${quanta.trim()}` : "", rank.trim() ? `Rank: ${rank.trim()}` : "", peakMonth && peakMonth.count > 0 ? `Most active month: ${monthNames[Number(peakMonth.month) - 1]} (${peakMonth.count} transactions)` : "", "Explore your year: https://qmswrap.vercel.app/"].filter(Boolean).join("\n");
-    void navigator.clipboard?.writeText(summary);
-    setMessage("Your recap summary has been copied.");
   };
   return (
     <main className="page">
@@ -205,7 +180,7 @@ function App() {
             <div><span>FIRST ACTIVITY</span><strong>{stats.firstActivity ? new Date(stats.firstActivity).toLocaleString() : "No activity found"}</strong></div>
             <div><span>LATEST ACTIVITY</span><strong>{stats.latestActivity ? new Date(stats.latestActivity).toLocaleString() : "No activity found"}</strong></div>
           </div>
-          <div className="share-row"><button type="button" onClick={shareRecap}>Copy recap summary <ExternalLink size={14}/></button><button type="button" className="download-recap" onClick={() => downloadVisualRecap(false)}>Download visual recap <ArrowUpRight size={14}/></button><button type="button" className="native-share" onClick={() => downloadVisualRecap(true)}>Share visual recap <ArrowUpRight size={14}/></button></div>
+          <div className="share-row"><button type="button" className="download-recap" onClick={downloadVisualRecap}>Download visual recap <ArrowUpRight size={14}/></button></div>
         </section>
       )}
       <footer><span>YEAR ON QMS · 2026</span><span>Built for the QMS community</span></footer>
