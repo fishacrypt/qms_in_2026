@@ -97,3 +97,6 @@ footer{display:flex;justify-content:space-between;gap:15px;border-top:1px solid 
 .share-row button:hover{background:#6032e1}
 @media(max-width:850px){.highlights-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.activity-panel{padding:15px 10px}.monthly-chart{gap:4px;height:160px}.month-track{height:95px;width:min(100%,20px)}.month-column>span{font-size:8px}.month-column strong{font-size:9px}.highlights-grid{gap:8px}.highlight-card{min-height:130px;padding:13px}.highlight-card .section-label{font-size:8px}.panel-heading h3{font-size:19px}.share-row button{width:100%;justify-content:center}}
+
+.share-row{flex-wrap:wrap;gap:10px}.share-row .download-recap{background:#2c1b4d}.share-row .download-recap:hover{background:#1e1039}
+@media(max-width:520px){.share-row{display:grid;grid-template-columns:1fr}.share-row button{width:100%;justify-content:center}}
