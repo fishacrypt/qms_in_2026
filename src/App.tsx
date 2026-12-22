@@ -92,7 +92,6 @@ function App() {
             <div><span>FIRST ACTIVITY</span><strong>{stats.firstActivity ? new Date(stats.firstActivity).toLocaleString() : "No activity found"}</strong></div>
             <div><span>LATEST ACTIVITY</span><strong>{stats.latestActivity ? new Date(stats.latestActivity).toLocaleString() : "No activity found"}</strong></div>
           </div>
-          <p className="recap-source">Source: QMSScan indexed transaction records · QMS Testnet · 1 Jan–31 Dec 2026. Failed transactions may be included in the transaction count; QMS sent totals are based on outgoing native-value fields.</p>
         </section>
       )}
       <footer><span>YEAR ON QMS · 2026</span><span>Built for the QMS community</span></footer>
