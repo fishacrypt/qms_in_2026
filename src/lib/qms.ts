@@ -30,6 +30,9 @@ export type WalletYearStats = {
   firstActivity: string | null;
   latestActivity: string | null;
   transactionHashes: string[];
+  monthlyActivity: { month: string; count: number; sent: number; received: number }[];
+  largestOutgoing: { hash: string; qms: string; timestamp: string } | null;
+  longestActiveStreak: number;
   explorerUrl: string;
   partial: boolean;
 };
@@ -87,6 +90,31 @@ export async function getWalletYearStats(rawAddress: string): Promise<WalletYear
   const activeDays = new Set(rows.map((tx) => tx.timestamp.slice(0, 10)));
   const activeMonths = new Set(rows.map((tx) => tx.timestamp.slice(0, 7)));
   const ordered = [...rows].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
+  const monthlyActivity = Array.from({ length: 12 }, (_, index) => {
+    const month = String(index + 1).padStart(2, "0");
+    const monthRows = rows.filter((tx) => tx.timestamp.slice(5, 7) === month);
+    return {
+      month,
+      count: monthRows.length,
+      sent: monthRows.filter((tx) => tx.from?.hash?.toLowerCase() === address).length,
+      received: monthRows.filter((tx) => tx.to?.hash?.toLowerCase() === address).length,
+    };
+  });
+  const largest = sent
+    .filter((tx) => tx.status !== "error")
+    .reduce<ExplorerTransaction | null>((best, tx) =>
+      !best || BigInt(tx.value || "0") > BigInt(best.value || "0") ? tx : best, null);
+  const activeDateValues = [...new Set(rows.map((tx) => tx.timestamp.slice(0, 10)))]
+    .sort((a, b) => a.localeCompare(b));
+  let longestActiveStreak = 0;
+  let currentStreak = 0;
+  let previousDay = -1;
+  for (const date of activeDateValues) {
+    const day = Date.parse(`${date}T00:00:00.000Z`) / 86400000;
+    currentStreak = day === previousDay + 1 ? currentStreak + 1 : 1;
+    longestActiveStreak = Math.max(longestActiveStreak, currentStreak);
+    previousDay = day;
+  }
 
   return {
     address,
@@ -99,6 +127,9 @@ export async function getWalletYearStats(rawAddress: string): Promise<WalletYear
     firstActivity: ordered[0]?.timestamp ?? null,
     latestActivity: ordered[ordered.length - 1]?.timestamp ?? null,
     transactionHashes: rows.map((tx) => tx.hash),
+    monthlyActivity,
+    largestOutgoing: largest ? { hash: largest.hash, qms: formatQms(BigInt(largest.value || "0")), timestamp: largest.timestamp } : null,
+    longestActiveStreak,
     explorerUrl: `https://testnet.qmsscan.io/address/${address}`,
     partial,
   };
