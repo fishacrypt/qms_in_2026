@@ -86,7 +86,6 @@ function App() {
       URL.revokeObjectURL(url);
       canvas.toBlob((png) => {
         if (!png) { setMessage("Unable to export your recap image."); return; }
-        const file = new File([png], "my-2026-year-on-qms.png", { type: "image/png" });
         const downloadUrl = URL.createObjectURL(png);
         const link = document.createElement("a");
         link.href = downloadUrl;
