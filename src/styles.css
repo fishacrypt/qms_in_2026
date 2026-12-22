@@ -28,7 +28,7 @@ button,input{font:inherit}
 .kicker{margin:0 0 16px;font-size:clamp(9px,1.2vw,13px);font-weight:700;letter-spacing:.2em;color:rgba(255,255,255,.76)}
 .title-lockup h1{margin:0;font-family:"Space Grotesk","DM Sans",sans-serif;font-size:clamp(52px,9.2vw,112px);line-height:.98;font-weight:600;letter-spacing:-.065em}
 .intro-animation{position:absolute;z-index:5;inset:0;overflow:hidden;background:transparent;pointer-events:none}
-.fall-mark,.intro-center-mark{position:absolute;width:42px;height:42px;background:#7548f5;clip-path:polygon(0 0,36% 0,36% 18%,82% 18%,82% 0,100% 0,100% 100%,64% 100%,64% 82%,18% 82%,18% 100%,0 100%)}
+.fall-mark,.intro-center-mark{position:absolute;width:42px;height:42px;background:linear-gradient(135deg,#c4a8ff 0%,#a985ff 48%,#9168f2 100%);filter:drop-shadow(0 0 7px rgba(202,174,255,.38));clip-path:polygon(0 0,36% 0,36% 18%,82% 18%,82% 0,100% 0,100% 100%,64% 100%,64% 82%,18% 82%,18% 100%,0 100%)}
 .fall-one{left:16%;top:-60px;animation:fall-loop 3.8s linear infinite}
 .fall-two{left:42%;top:-60px;transform:scale(1.35);animation:fall-loop 4.4s 1.1s linear infinite}
 .fall-three{left:68%;top:-60px;transform:scale(.8);animation:fall-loop 3.5s 2s linear infinite}
