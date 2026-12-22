@@ -9,6 +9,10 @@ function App() {
   const [message, setMessage] = useState("");
   const [stats, setStats] = useState<WalletYearStats | null>(null);
   const [loading, setLoading] = useState(false);
+  const [qubits, setQubits] = useState(false);
+  const [pioneer, setPioneer] = useState(false);
+  const [quanta, setQuanta] = useState("");
+  const [rank, setRank] = useState("");
 
   async function submitAddress(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,6 +51,9 @@ function App() {
       return `<rect x="${x}" y="${760 - height}" width="38" height="${height}" rx="8" fill="url(#bar)"/><text x="${x + 19}" y="790" text-anchor="middle" class="month">${monthNames[index]}</text>`;
     }).join("");
     const peakLabel = peakMonth && peakMonth.count ? monthNames[Number(peakMonth.month) - 1] : "—";
+    const communityRole = [qubits ? "Qubits" : "", pioneer ? "Pioneer" : ""].filter(Boolean).join(" + ") || "—";
+    const xmlSafe = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\x27/g, "&apos;");
+    const communityLine = "ROLE: " + communityRole + "   ·   QUANTA: " + (quanta.trim() || "—") + "   ·   RANK: " + (rank.trim() || "—");
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
       <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8055f5"/><stop offset="1" stop-color="#5f35d8"/></linearGradient><linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#7046df"/></linearGradient><style>
       .sans{font-family:Arial,sans-serif}.muted{fill:#d9ccff}.white{fill:#fff}.label{font-size:19px;font-weight:700;letter-spacing:4px}.big{font-size:82px;font-weight:700;letter-spacing:-4px}.value{font-size:48px;font-weight:700}.small{font-size:22px}.month{font:18px Arial;fill:#d9ccff}
@@ -55,7 +62,7 @@ function App() {
       <g opacity=".18" stroke="#fff"><path d="M760 0V1350M850 0V1350M940 0V1350M1030 0V1350M700 150H1080M700 240H1080M700 330H1080M700 420H1080M700 510H1080M700 600H1080M700 690H1080M700 780H1080"/></g>
       <g class="sans"><text x="88" y="112" class="white" font-size="46" font-weight="700" letter-spacing="3">QMS</text><text x="88" y="182" class="label muted">2026 · QMS TESTNET</text>
       <text x="88" y="285" class="big white">Your Year</text><text x="88" y="375" class="big white">on QMS.</text>
-      <text x="90" y="465" class="label muted">YOUR ACTIVITY STYLE</text><text x="90" y="530" class="white" font-size="42" font-weight="700">${activityStyle}</text>
+      <text x="90" y="465" class="label muted">YOUR ACTIVITY STYLE</text><text x="90" y="520" class="white" font-size="42" font-weight="700">${activityStyle}</text><text x="90" y="560" class="small white">${xmlSafe(communityLine)}</text>
       <rect x="70" y="585" width="940" height="255" rx="22" fill="#fff" opacity=".12"/>
       <text x="100" y="635" class="label muted">MONTHLY ACTIVITY</text>${bars}
       <g><rect x="70" y="890" width="450" height="150" rx="20" fill="#fff" opacity=".13"/><rect x="545" y="890" width="465" height="150" rx="20" fill="#fff" opacity=".13"/>
@@ -113,7 +120,7 @@ function App() {
   };
   const shareRecap = () => {
     if (!stats) return;
-    const summary = ["MY 2026 YEAR ON QMS", `${stats.totalTransactions.toLocaleString()} transactions · ${stats.activeDays} active days · ${stats.activeMonths} active months`, `${stats.sentTransactions} sent · ${stats.receivedTransactions} received`, `${stats.qmsSent} QMS sent`, peakMonth && peakMonth.count > 0 ? `Most active month: ${monthNames[Number(peakMonth.month) - 1]} (${peakMonth.count} transactions)` : "", "Explore your year: https://qmswrap.vercel.app/"].filter(Boolean).join("\n");
+    const summary = ["MY 2026 YEAR ON QMS", `${stats.totalTransactions.toLocaleString()} transactions · ${stats.activeDays} active days · ${stats.activeMonths} active months`, `${stats.sentTransactions} sent · ${stats.receivedTransactions} received`, `${stats.qmsSent} QMS sent`, `Role: ${[qubits ? "Qubits" : "", pioneer ? "Pioneer" : ""].filter(Boolean).join(", ") || "Not provided"}`, quanta.trim() ? `Quanta: ${quanta.trim()}` : "", rank.trim() ? `Rank: ${rank.trim()}` : "", peakMonth && peakMonth.count > 0 ? `Most active month: ${monthNames[Number(peakMonth.month) - 1]} (${peakMonth.count} transactions)` : "", "Explore your year: https://qmswrap.vercel.app/"].filter(Boolean).join("\n");
     void navigator.clipboard?.writeText(summary);
     setMessage("Your recap summary has been copied.");
   };
@@ -150,6 +157,13 @@ function App() {
           <div className="input-row">
             <input id="wallet-address" value={address} onChange={(event) => { setAddress(event.target.value); setMessage(""); setStats(null); }} placeholder="0x..." autoComplete="off" spellCheck={false} />
             <button type="submit" aria-label="Continue" disabled={loading}>{loading ? <span className="button-spinner" /> : <ArrowUpRight size={21} />}</button>
+          </div>
+          <div className="community-input-row" aria-label="Optional QMS community details">
+            <span className="community-role-label">Role:</span>
+            <label className="role-check"><input type="checkbox" checked={qubits} onChange={(event) => setQubits(event.target.checked)} /> Qubits</label>
+            <label className="role-check"><input type="checkbox" checked={pioneer} onChange={(event) => setPioneer(event.target.checked)} /> Pioneer</label>
+            <label className="community-field"><span>Quanta:</span><input value={quanta} onChange={(event) => setQuanta(event.target.value)} placeholder="Amount" inputMode="decimal" aria-label="Quanta amount" /></label>
+            <label className="community-field"><span>Rank:</span><input value={rank} onChange={(event) => setRank(event.target.value)} placeholder="No." inputMode="numeric" aria-label="Rank number" /></label>
           </div>
           <div className="privacy-note"><ShieldCheck size={14} /> Public address only. No wallet connection or signing.</div>
           {message && <p className="form-message" role="status">{message}</p>}
