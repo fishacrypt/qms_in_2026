@@ -35,6 +35,15 @@ function App() {
     }
   }
 
+  const peakMonth = stats?.monthlyActivity.reduce((best, month) => month.count > best.count ? month : best, stats.monthlyActivity[0]);
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const activityStyle = stats ? stats.totalTransactions === 0 ? "Quiet observer" : stats.sentTransactions > stats.receivedTransactions * 1.5 ? "The initiator" : stats.receivedTransactions > stats.sentTransactions * 1.5 ? "The connector" : "The balanced builder" : "";
+  const shareRecap = () => {
+    if (!stats) return;
+    const summary = ["MY 2026 YEAR ON QMS", `${stats.totalTransactions.toLocaleString()} transactions · ${stats.activeDays} active days · ${stats.activeMonths} active months`, `${stats.sentTransactions} sent · ${stats.receivedTransactions} received`, `${stats.qmsSent} QMS sent`, peakMonth && peakMonth.count > 0 ? `Most active month: ${monthNames[Number(peakMonth.month) - 1]} (${peakMonth.count} transactions)` : "", "Explore your year: https://qmswrap.vercel.app/"].filter(Boolean).join("\n");
+    void navigator.clipboard?.writeText(summary);
+    setMessage("Your recap summary has been copied.");
+  };
   return (
     <main className="page">
       <section className="motion-card" aria-label="Year on QMS introduction">
@@ -88,10 +97,28 @@ function App() {
             <article className="recap-stat"><span>QMS</span><span>Native value sent</span><strong>{stats.qmsSent}</strong></article>
             <article className="recap-stat"><CalendarDays size={18}/><span>Active months</span><strong>{stats.activeMonths.toLocaleString()}</strong></article>
           </div>
+          <div className="activity-panel">
+            <div className="panel-heading"><div><span className="section-label">MONTH BY MONTH</span><h3>Your activity rhythm</h3></div><span className="chart-legend"><i /> Transactions</span></div>
+            <div className="monthly-chart" role="img" aria-label="Monthly transaction counts for 2026">
+              {stats.monthlyActivity.map((month) => {
+                const max = Math.max(1, ...stats.monthlyActivity.map((item) => item.count));
+                return <div className="month-column" key={month.month} title={`${monthNames[Number(month.month) - 1]}: ${month.count} transactions`}>
+                  <strong>{month.count || ""}</strong><div className="month-track"><i style={{ height: `${month.count ? Math.max(4, month.count / max * 100) : 0}%` }} /></div><span>{monthNames[Number(month.month) - 1]}</span>
+                </div>;
+              })}
+            </div>
+          </div>
+          <div className="highlights-grid">
+            <article className="highlight-card"><span className="section-label">YOUR ACTIVITY STYLE</span><strong>{activityStyle}</strong><p>{stats.sentTransactions} sent and {stats.receivedTransactions} received transactions.</p></article>
+            <article className="highlight-card"><span className="section-label">MOST ACTIVE MONTH</span><strong>{peakMonth && peakMonth.count ? monthNames[Number(peakMonth.month) - 1] : "—"}</strong><p>{peakMonth?.count ? `${peakMonth.count.toLocaleString()} transactions recorded.` : "No activity recorded this year."}</p></article>
+            <article className="highlight-card"><span className="section-label">LONGEST ACTIVE STREAK</span><strong>{stats.longestActiveStreak} {stats.longestActiveStreak === 1 ? "day" : "days"}</strong><p>Consecutive calendar days with on-chain activity.</p></article>
+            <article className="highlight-card"><span className="section-label">LARGEST OUTGOING TRANSFER</span><strong>{stats.largestOutgoing ? `${stats.largestOutgoing.qms} QMS` : "—"}</strong>{stats.largestOutgoing ? <a href={`https://testnet.qmsscan.io/tx/${stats.largestOutgoing.hash}`} target="_blank" rel="noreferrer">View transaction <ExternalLink size={13}/></a> : <p>No outgoing native QMS transfer recorded.</p>}</article>
+          </div>
           <div className="recap-dates">
             <div><span>FIRST ACTIVITY</span><strong>{stats.firstActivity ? new Date(stats.firstActivity).toLocaleString() : "No activity found"}</strong></div>
             <div><span>LATEST ACTIVITY</span><strong>{stats.latestActivity ? new Date(stats.latestActivity).toLocaleString() : "No activity found"}</strong></div>
           </div>
+          <div className="share-row"><button type="button" onClick={shareRecap}>Copy recap summary <ExternalLink size={14}/></button></div>
         </section>
       )}
       <footer><span>YEAR ON QMS · 2026</span><span>Built for the QMS community</span></footer>
