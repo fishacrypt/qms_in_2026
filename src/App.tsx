@@ -38,6 +38,59 @@ function App() {
   const peakMonth = stats?.monthlyActivity.reduce((best, month) => month.count > best.count ? month : best, stats.monthlyActivity[0]);
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const activityStyle = stats ? stats.totalTransactions === 0 ? "Quiet observer" : stats.sentTransactions > stats.receivedTransactions * 1.5 ? "The initiator" : stats.receivedTransactions > stats.sentTransactions * 1.5 ? "The connector" : "The balanced builder" : "";
+  const downloadVisualRecap = () => {
+    if (!stats) return;
+    const max = Math.max(1, ...stats.monthlyActivity.map((item) => item.count));
+    const bars = stats.monthlyActivity.map((month, index) => {
+      const height = month.count ? Math.max(5, month.count / max * 170) : 0;
+      const x = 92 + index * 75;
+      return `<rect x="${x}" y="${760 - height}" width="38" height="${height}" rx="8" fill="url(#bar)"/><text x="${x + 19}" y="790" text-anchor="middle" class="month">${monthNames[index]}</text>`;
+    }).join("");
+    const peakLabel = peakMonth && peakMonth.count ? monthNames[Number(peakMonth.month) - 1] : "—";
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+      <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8055f5"/><stop offset="1" stop-color="#5f35d8"/></linearGradient><linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#7046df"/></linearGradient><style>
+      .sans{font-family:Arial,sans-serif}.muted{fill:#d9ccff}.white{fill:#fff}.label{font-size:19px;font-weight:700;letter-spacing:4px}.big{font-size:82px;font-weight:700;letter-spacing:-4px}.value{font-size:48px;font-weight:700}.small{font-size:22px}.month{font:18px Arial;fill:#d9ccff}
+      </style></defs>
+      <rect width="1080" height="1350" fill="url(#bg)"/>
+      <g opacity=".18" stroke="#fff"><path d="M760 0V1350M850 0V1350M940 0V1350M1030 0V1350M700 150H1080M700 240H1080M700 330H1080M700 420H1080M700 510H1080M700 600H1080M700 690H1080M700 780H1080"/></g>
+      <g class="sans"><text x="88" y="112" class="white" font-size="46" font-weight="700" letter-spacing="3">QMS</text><text x="88" y="182" class="label muted">2026 · QMS TESTNET</text>
+      <text x="88" y="285" class="big white">Your Year</text><text x="88" y="375" class="big white">on QMS.</text>
+      <text x="90" y="465" class="label muted">YOUR ACTIVITY STYLE</text><text x="90" y="530" class="white" font-size="42" font-weight="700">${activityStyle}</text>
+      <rect x="70" y="585" width="940" height="255" rx="22" fill="#fff" opacity=".12"/>
+      <text x="100" y="635" class="label muted">MONTHLY ACTIVITY</text>${bars}
+      <g><rect x="70" y="890" width="450" height="150" rx="20" fill="#fff" opacity=".13"/><rect x="545" y="890" width="465" height="150" rx="20" fill="#fff" opacity=".13"/>
+      <text x="100" y="940" class="label muted">TRANSACTIONS</text><text x="100" y="1005" class="value white">${stats.totalTransactions.toLocaleString()}</text>
+      <text x="575" y="940" class="label muted">QMS SENT</text><text x="575" y="1005" class="value white">${stats.qmsSent}</text></g>
+      <g><text x="90" y="1110" class="label muted">ACTIVE DAYS</text><text x="90" y="1170" class="value white">${stats.activeDays}</text>
+      <text x="390" y="1110" class="label muted">MOST ACTIVE</text><text x="390" y="1170" class="value white">${peakLabel}</text>
+      <text x="700" y="1110" class="label muted">LONGEST STREAK</text><text x="700" y="1170" class="value white">${stats.longestActiveStreak} days</text></g>
+      <path d="M88 1230H992" stroke="#fff" opacity=".3"/><text x="88" y="1285" class="small white" font-weight="700">YEAR ON QMS · 2026</text><text x="992" y="1285" class="small muted" text-anchor="end">qmswrap.vercel.app</text></g>
+    </svg>`;
+    const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const context = canvas.getContext("2d");
+      if (!context) { URL.revokeObjectURL(url); setMessage("Unable to create your recap image."); return; }
+      context.drawImage(image, 0, 0);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((png) => {
+        if (!png) { setMessage("Unable to export your recap image."); return; }
+        const downloadUrl = URL.createObjectURL(png);
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = "my-2026-year-on-qms.png";
+        link.click();
+        URL.revokeObjectURL(downloadUrl);
+        setMessage("Your visual recap is ready to share.");
+      }, "image/png");
+    };
+    image.onerror = () => { URL.revokeObjectURL(url); setMessage("Unable to create your recap image. Please try again."); };
+    image.src = url;
+  };
   const shareRecap = () => {
     if (!stats) return;
     const summary = ["MY 2026 YEAR ON QMS", `${stats.totalTransactions.toLocaleString()} transactions · ${stats.activeDays} active days · ${stats.activeMonths} active months`, `${stats.sentTransactions} sent · ${stats.receivedTransactions} received`, `${stats.qmsSent} QMS sent`, peakMonth && peakMonth.count > 0 ? `Most active month: ${monthNames[Number(peakMonth.month) - 1]} (${peakMonth.count} transactions)` : "", "Explore your year: https://qmswrap.vercel.app/"].filter(Boolean).join("\n");
@@ -118,7 +171,7 @@ function App() {
             <div><span>FIRST ACTIVITY</span><strong>{stats.firstActivity ? new Date(stats.firstActivity).toLocaleString() : "No activity found"}</strong></div>
             <div><span>LATEST ACTIVITY</span><strong>{stats.latestActivity ? new Date(stats.latestActivity).toLocaleString() : "No activity found"}</strong></div>
           </div>
-          <div className="share-row"><button type="button" onClick={shareRecap}>Copy recap summary <ExternalLink size={14}/></button></div>
+          <div className="share-row"><button type="button" onClick={shareRecap}>Copy recap summary <ExternalLink size={14}/></button><button type="button" className="download-recap" onClick={downloadVisualRecap}>Download visual recap <ArrowUpRight size={14}/></button></div>
         </section>
       )}
       <footer><span>YEAR ON QMS · 2026</span><span>Built for the QMS community</span></footer>
