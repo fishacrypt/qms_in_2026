@@ -42,21 +42,23 @@ function formatQms(wei: bigint): string {
 
 async function fetchYearTransactions(address: string) {
   const rows: ExplorerTransaction[] = [];
-  let params: Record<string, string | number> = { page_size: 50 };
+  let params: Record<string, string | number> | null = null;
   let pages = 0;
 
   while (pages < PAGE_LIMIT) {
-    const query = new URLSearchParams(
+    const query = params ? new URLSearchParams(
       Object.entries(params).map(([key, value]) => [key, String(value)]),
-    );
+    ) : null;
+    const endpoint = `${EXPLORER_API}/addresses/${address}/transactions`;
     const response = await fetch(
-      `${EXPLORER_API}/addresses/${address}/transactions?${query.toString()}`,
+      query ? `${endpoint}?${query.toString()}` : endpoint,
       { headers: { accept: "application/json" } },
     );
     if (!response.ok) {
+      const detail = (await response.text()).slice(0, 240);
       throw new Error(response.status === 404
         ? "The QMSScan explorer could not find this address."
-        : `QMSScan request failed (${response.status}). Please try again shortly.`);
+        : `QMSScan request failed (${response.status})${detail ? `: ${detail}` : ""}. Please try again shortly.`);
     }
     const page = (await response.json()) as ExplorerPage<ExplorerTransaction>;
     const items = page.items ?? [];
