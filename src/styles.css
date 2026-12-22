@@ -11,8 +11,8 @@ button,input{font:inherit}
 .motion-card:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,#794cf6 0%,#7548f5 55%,#7042ed 100%)}
 .brand-row{position:absolute;z-index:3;top:7.5%;left:7.4%;width:34%;height:auto}
 .qms-logo{display:block;width:100%;height:auto;object-fit:contain}
-.santa-hat{position:absolute;z-index:4;left:18%;top:-8%;width:27%;height:auto;transform:rotate(-8deg);transform-origin:78% 88%;filter:drop-shadow(0 2px 2px rgba(36,13,76,.16));animation:hat-settle .75s .35s cubic-bezier(.2,.8,.2,1) both}
-@keyframes hat-settle{from{opacity:0;transform:translateY(-8px) rotate(-14deg)}to{opacity:1;transform:translateY(0) rotate(-8deg)}}
+.santa-hat{position:absolute;z-index:4;left:18%;top:-8%;width:27%;height:auto;transform:rotate(45deg);transform-origin:50% 50%;filter:drop-shadow(0 2px 2px rgba(36,13,76,.16));animation:hat-settle .75s .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hat-settle{from{opacity:0;transform:translateY(-8px) rotate(-14deg)}to{opacity:1;transform:translateY(0) rotate(45deg)}}
 .grid-art{position:absolute;right:0;top:0;width:34%;height:100%;opacity:.58;background-image:linear-gradient(to right,rgba(224,210,255,.48) 1px,transparent 1px),linear-gradient(to bottom,rgba(224,210,255,.48) 1px,transparent 1px);background-size:25% 10%;mask-image:linear-gradient(to bottom,transparent 0%,#000 5%,#000 100%)}
 .grid-art i{position:absolute;width:12px;height:12px;border:1.5px solid rgba(230,218,255,.75);border-radius:50%;background:#7548f5;transform:translate(-50%,-50%)}
 .grid-art i:nth-child(7n+1){left:0;top:calc((var(--n,1))*10%)}
@@ -54,5 +54,5 @@ button,input{font:inherit}
 .privacy-note svg{color:#6caa8a}
 .form-message{font-size:12px;color:#6944b5;line-height:1.5}
 footer{display:flex;justify-content:space-between;gap:15px;border-top:1px solid #ded6ee;padding:18px 2px 0;color:#8a8098;font-size:10px;letter-spacing:.04em}
-@media(max-width:700px){.page{padding:12px 12px 20px}.motion-card{box-shadow:0 14px 36px rgba(55,25,115,.14)}.brand-row{width:38%;top:7%;left:7%}.santa-hat{left:18%;top:-8%;width:27%}.grid-art{width:35%;background-size:25% 9%}.grid-art i{width:8px;height:8px}.title-lockup{left:7%;bottom:8%;max-width:78%}.title-lockup h1{font-size:clamp(42px,10.5vw,72px)}.kicker{font-size:8px;margin-bottom:10px}.lookup-section{grid-template-columns:1fr;gap:26px;padding:42px 5px 34px}.lookup-copy h2{font-size:30px}footer{font-size:9px}}
+@media(max-width:700px){.page{padding:12px 12px 20px}.motion-card{box-shadow:0 14px 36px rgba(55,25,115,.14)}.brand-row{width:38%;top:7%;left:7%}.santa-hat{left:18%;top:-8%;width:27%;}.grid-art{width:35%;background-size:25% 9%}.grid-art i{width:8px;height:8px}.title-lockup{left:7%;bottom:8%;max-width:78%}.title-lockup h1{font-size:clamp(42px,10.5vw,72px)}.kicker{font-size:8px;margin-bottom:10px}.lookup-section{grid-template-columns:1fr;gap:26px;padding:42px 5px 34px}.lookup-copy h2{font-size:30px}footer{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
