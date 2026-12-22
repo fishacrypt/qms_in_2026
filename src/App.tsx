@@ -42,6 +42,35 @@ function App() {
   const peakMonth = stats?.monthlyActivity.reduce((best, month) => month.count > best.count ? month : best, stats.monthlyActivity[0]);
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const activityStyle = stats ? stats.totalTransactions === 0 ? "Quiet observer" : stats.sentTransactions > stats.receivedTransactions * 1.5 ? "The initiator" : stats.receivedTransactions > stats.sentTransactions * 1.5 ? "The connector" : "The balanced builder" : "";
+  const copyRecap = async () => {
+    if (!stats) return;
+    const communityRole = [qubits ? "Qubits" : "", pioneer ? "Pioneer" : ""].filter(Boolean).join(" + ") || "—";
+    const recap = [
+      "My 2026 Year on QMS",
+      "",
+      `Activity style: ${activityStyle}`,
+      `Role: ${communityRole}`,
+      `Quanta: ${quanta.trim() || "—"}`,
+      `Rank: ${rank.trim() || "—"}`,
+      `Total transactions: ${stats.totalTransactions}`,
+      `Sent: ${stats.sentTransactions}`,
+      `Received: ${stats.receivedTransactions}`,
+      `QMS sent: ${stats.qmsSent}`,
+      `Active days: ${stats.activeDays}`,
+      `Active months: ${stats.activeMonths}`,
+      `Most active month: ${peakMonth && peakMonth.count ? monthNames[Number(peakMonth.month) - 1] : "—"}`,
+      `Longest active streak: ${stats.longestActiveStreak} days`,
+      `Largest outgoing transfer: ${stats.largestOutgoing ? stats.largestOutgoing.qms + " QMS" : "—"}`,
+      "",
+      "Year on QMS · 2026"
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(recap);
+      setMessage("Your recap has been copied.");
+    } catch {
+      setMessage("Unable to copy recap. Please check your browser clipboard permissions.");
+    }
+  };
   const downloadVisualRecap = () => {
     if (!stats) return;
     const max = Math.max(1, ...stats.monthlyActivity.map((item) => item.count));
@@ -179,7 +208,7 @@ function App() {
             <div><span>FIRST ACTIVITY</span><strong>{stats.firstActivity ? new Date(stats.firstActivity).toLocaleString() : "No activity found"}</strong></div>
             <div><span>LATEST ACTIVITY</span><strong>{stats.latestActivity ? new Date(stats.latestActivity).toLocaleString() : "No activity found"}</strong></div>
           </div>
-          <div className="share-row"><button type="button" className="download-recap" onClick={downloadVisualRecap}>Download visual recap <ArrowUpRight size={14}/></button></div>
+          <div className="share-row"><button type="button" className="download-recap" onClick={copyRecap}>Copy recap <ArrowUpRight size={14}/></button><button type="button" className="download-recap" onClick={downloadVisualRecap}>Download visual recap <ArrowUpRight size={14}/></button></div>
         </section>
       )}
       <footer><span>YEAR ON QMS · 2026</span><span>Built for the QMS community</span></footer>
