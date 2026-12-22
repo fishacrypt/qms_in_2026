@@ -26,6 +26,7 @@ function App() {
         </div>
         <div className="brand-row">
           <img className="qms-logo" src="/qms-logo.svg" alt="QMS" />
+          <img className="santa-hat" src="/santa-hat.svg" alt="" aria-hidden="true" />
         </div>
         <div className="grid-art" aria-hidden="true">
           {Array.from({ length: 28 }, (_, i) => <i key={i} />)}
